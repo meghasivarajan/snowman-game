@@ -1,0 +1,7 @@
+{
+  "name": "guess-the-snowman",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Logicplum Christmas: Guess the Snowman game",
+  "engines": { "node": ">=18" }
+}

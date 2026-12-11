@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guess the Snowman · Logicplum Christmas</title>
+<meta name="description" content="Logicplum Christmas Celebration: guess which colleague is behind each snowman's eyes.">
+<meta name="theme-color" content="#0b2747">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='44' r='16' fill='%23fff'/%3E%3Ccircle cx='32' cy='22' r='12' fill='%23fff'/%3E%3Cpath d='M20 14 Q32 -4 44 14Z' fill='%23d83437'/%3E%3Ccircle cx='28' cy='21' r='2'/%3E%3Ccircle cx='36' cy='21' r='2'/%3E%3Cpath d='M32 24 l7 2 -7 2z' fill='%23f08a24'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: whimsical office-party game, cosy and quick.  IDEA: a snowy answer card for the snowman slides.
+   PICTURE: twinkling lights, falling snow, 28 drawn snowmen each holding a name tag.
+   COLOUR/TYPE: night navy, snow white, Christmas red, pine green, gold lights; Mountains of Christmas + Fredoka.
+   LAYOUT: lights, title, your name, two snowy grids, sticky submit bar, snowy hills. */
+:root{--bg:#0b2747;--bg2:#12365e;--card:#fbfdff;--ink:#f4f8fc;--ink2:#bcd0e6;--cink:#16283d;--red:#d83437;--red2:#ff6467;--green:#2e9b62;--gold:#ffd166;--line:#2a5079}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:linear-gradient(#0a2240,#0d2f55 60%,#123a66);background-attachment:fixed;color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input{font:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-12px;background:#fff;border-radius:50%;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(var(--dx),110vh,0)}}
+.lights{display:block;width:100%;height:58px;position:relative;z-index:1}
+.lights circle{animation:tw 2.4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.35}}
+</style>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<svg class="lights" id="lights" viewBox="0 0 1000 58" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+<style>
+.hero{position:relative;z-index:1;text-align:center;padding:4px 0 8px}
+.hero .kick{display:inline-block;background:var(--red);color:#fff;border-radius:999px;padding:4px 14px;font-size:14px;font-weight:500;box-shadow:0 3px 0 #8f1d20}
+.hero h1{font-family:"Mountains of Christmas",Fredoka,serif;font-size:clamp(42px,10vw,84px);line-height:1;margin:12px 0 6px;color:#fff;text-shadow:0 3px 0 var(--red),0 0 28px rgba(255,209,102,.35)}
+.hero p{margin:0 auto;max-width:34em;color:var(--ink2);font-size:17px}
+.steps{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 4px;padding:0;list-style:none}
+.steps li{background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-size:15px}
+.steps b{color:var(--gold);margin-right:4px}
+</style>
+<header class="hero wrap">
+  <span class="kick">Logicplum Christmas Celebration</span>
+  <h1>Guess the Snowman</h1>
+  <p>28 snowmen are wearing our colleagues' eyes. Can you tell who is who?</p>
+  <ol class="steps"><li><b>1</b>Enter your name</li><li><b>2</b>Pick a name for each snowman</li><li><b>3</b>Submit once</li></ol>
+</header>
+
+<style>
+main{position:relative;z-index:1;padding-bottom:120px}
+.box{background:rgba(18,54,94,.88);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin-top:16px;backdrop-filter:blur(4px)}
+.lbl{display:block;font-weight:600;font-size:18px;margin-bottom:8px}
+.in{width:100%;min-height:48px;border-radius:14px;border:2px solid #cbdaec;background:#fff;color:var(--cink);padding:10px 14px;font-size:16px}
+.in:focus{border-color:var(--red);outline:none;box-shadow:0 0 0 3px rgba(216,52,55,.25)}
+.in:disabled{background:#e8eef5;color:#5b6d82}
+.hint{color:var(--ink2);font-size:14px;margin:8px 0 0}
+.status{border-radius:16px;padding:12px 16px;margin-top:16px;background:#4a1820;border:1px solid #84313d}
+.status.info{background:rgba(255,209,102,.12);border-color:rgba(255,209,102,.45)}
+.peek{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
+.peek a{display:block;border-radius:14px;overflow:hidden;border:2px solid rgba(255,255,255,.2)}
+.peek img{display:block;width:100%;height:auto}
+h2{font-family:"Mountains of Christmas",Fredoka,serif;font-size:clamp(32px,6vw,42px);line-height:1.05;margin:28px 0 12px;text-align:center}
+h2 small{display:block;font-family:Fredoka,sans-serif;font-size:15px;color:var(--ink2);font-weight:400;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px}
+@media(max-width:380px){.grid{grid-template-columns:1fr 1fr;gap:8px}}
+.sm{position:relative;background:var(--card);color:var(--cink);border-radius:20px;padding:12px 10px 10px;text-align:center;box-shadow:0 6px 0 #071c33,0 10px 24px rgba(0,0,0,.25);border:3px solid transparent;transition:border-color .2s,transform .2s}
+.sm:focus-within{transform:translateY(-3px)}
+.sm.done{border-color:var(--green)}.sm.dup{border-color:#e7a400}
+.sm>svg{width:74px;height:90px;display:block;margin:0 auto}
+.tick svg{display:block}
+.tag{position:absolute;top:8px;left:8px;background:var(--red);color:#fff;font-weight:700;font-size:17px;border-radius:999px;min-width:34px;height:34px;display:grid;place-items:center;box-shadow:0 3px 0 #8f1d20}
+.sm.done .tick{opacity:1}
+.tick{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;background:var(--green);opacity:0;transition:opacity .2s;display:grid;place-items:center}
+.sm .in{min-height:44px;margin-top:8px;padding:8px 10px;text-align:center;font-size:16px;border-radius:12px}
+.warn{font-size:12.5px;color:#8a5a00;margin:4px 0 0;line-height:1.25}
+.warn:empty{display:none}
+.sug{position:absolute;z-index:30;margin:0;padding:6px;list-style:none;background:#fff;color:var(--cink);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.35);max-height:264px;overflow:auto}
+.sug li{padding:10px 12px;border-radius:10px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:44px}
+.sug li.hi,.sug li:hover{background:#ffe8e8}
+.sug li.used{color:#7b8a9b}
+.sug small{font-size:12px;background:#eef3f8;border-radius:999px;padding:2px 8px;white-space:nowrap}
+</style>
+<main class="wrap">
+  <form id="form" autocomplete="off" novalidate>
+    <div class="box">
+      <label class="lbl" for="pname">Who are you?</label>
+      <input class="in name" id="pname" placeholder="Type your name" maxlength="60" autocapitalize="words" enterkeyhint="next">
+      <p class="hint">Your answers go to the host only. You can submit once, so take your time.</p>
+    </div>
+    <div class="status info" id="status" role="status" hidden></div>
+    <div class="peek" id="peek" hidden></div>
+    <h2>Slide 1<small>snowmen 1 to 14</small></h2>
+    <div class="grid" id="row1"></div>
+    <h2>Slide 2<small>snowmen 15 to 28</small></h2>
+    <div class="grid" id="row2"></div>
+  </form>
+
+  <section id="done" class="box" hidden style="text-align:center;padding:28px 18px;margin-top:24px">
+    <svg viewBox="0 0 160 170" width="150" height="160" aria-hidden="true">
+      <ellipse cx="80" cy="158" rx="52" ry="9" fill="#071c33" opacity=".5"/>
+      <path d="M42 140h76l-8 18H50z" fill="#d83437"/><rect x="38" y="132" width="84" height="12" rx="6" fill="#ff6467"/>
+      <circle cx="80" cy="76" r="62" fill="#bfe3ff" opacity=".35" stroke="#e9f6ff" stroke-width="3"/>
+      <circle cx="80" cy="104" r="22" fill="#fff"/><circle cx="80" cy="72" r="16" fill="#fff"/>
+      <circle cx="74" cy="70" r="2.4" fill="#16283d"/><circle cx="86" cy="70" r="2.4" fill="#16283d"/><path d="M80 75 l9 2 -9 3z" fill="#f08a24"/>
+      <path d="M64 62 Q80 34 96 62Z" fill="#d83437"/><circle cx="80" cy="40" r="5" fill="#fff"/>
+      <rect x="62" y="85" width="36" height="6" rx="3" fill="#2e9b62"/>
+      <g fill="#fff"><circle cx="44" cy="50" r="2"/><circle cx="118" cy="60" r="2.5"/><circle cx="56" cy="30" r="1.6"/><circle cx="108" cy="34" r="2"/><circle cx="40" cy="92" r="1.8"/><circle cx="122" cy="96" r="2"/></g>
+    </svg>
+    <h2 style="margin-top:8px">Your answers are in!</h2>
+    <p id="doneMsg" style="font-size:18px;margin:0 0 6px"></p>
+    <p class="hint" style="font-size:16px">The host will reveal the winner at the party. Most correct guesses wins, and the earliest submission breaks a tie.</p>
+  </section>
+</main>
+<ul class="sug" id="sug" role="listbox" hidden></ul>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(7,26,48,.96);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom))}
+.bar .wrap{display:flex;gap:14px;align-items:center;padding:0}
+.prog{flex:1}
+.prog b{font-size:18px}
+.track{height:10px;border-radius:9px;background:#1f456e;overflow:hidden;margin-top:6px}
+.track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2e9b62,#7be0a6);transition:width .3s}
+.btn{min-height:50px;padding:10px 24px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:600;font-size:17px;cursor:pointer;box-shadow:0 4px 0 #8f1d20;white-space:nowrap}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #8f1d20}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.ghost{background:transparent;border:2px solid #9fb4cc;color:var(--cink);box-shadow:none}
+dialog{border:0;border-radius:24px;padding:22px;max-width:min(92vw,420px);background:#fff;color:var(--cink)}
+dialog::backdrop{background:rgba(5,18,34,.7)}
+dialog h3{font-family:"Mountains of Christmas",Fredoka,serif;font-size:34px;line-height:1;margin:0 0 8px;color:var(--red)}
+dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.hills{position:relative;z-index:1;display:block;width:100%;height:90px;margin-bottom:64px}
+</style>
+<div class="bar" id="bar">
+  <div class="wrap">
+    <div class="prog"><b id="cnt">0</b> of 28 guessed<div class="track"><i id="fill"></i></div></div>
+    <button class="btn" id="submit" type="button">Submit</button>
+  </div>
+</div>
+<svg class="hills" viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 50 Q150 10 300 45 T600 40 T1000 35 V90 H0Z" fill="#dcefff"/>
+  <path d="M0 70 Q200 40 420 66 T1000 58 V90 H0Z" fill="#fff"/>
+</svg>
+
+<dialog id="confirm">
+  <h3>Ready to submit?</h3>
+  <p id="cMsg" style="margin:0"></p>
+  <p style="margin:8px 0 0;color:#5b6d82;font-size:15px">You can only submit once, and answers can't be changed afterwards.</p>
+  <div class="row"><button class="btn ghost" id="cNo" type="button">Keep guessing</button><button class="btn" id="cYes" type="button">Submit now</button></div>
+</dialog>
+
+<script>
+{
+const NAMES=["Abhijith","Adithyan Hari","Ajai","Akhil Dev","Akhil Shekar","Akhila","Alex Johnson","Anoop","Anurag","Arathy","Arjun","Aswin","Banny","Dhanshree","Don","Feba","Jeny","Joel","Kavya","Manu","Megha","Nishan","Nitheesh","Robin","Suraj","Vipin","Volga","Vyshnav"];
+const N=28,$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+const canon=v=>{const t=norm(v);if(!t)return'';const ex=NAMES.find(n=>norm(n)===t);if(ex)return ex;const pre=NAMES.filter(n=>norm(n).startsWith(t));return pre.length===1?pre[0]:v.trim().replace(/\s+/g,' ')};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* falling snow + twinkling lights */
+{const s=$('snow');let h='';for(let i=0;i<44;i++){const z=2+(i*7)%5;h+=`<i style="left:${(i*37.7)%100}%;width:${z}px;height:${z}px;--dx:${((i*13)%40)-20}px;animation-duration:${9+(i*11)%10}s;animation-delay:-${(i*1.7)%15}s;opacity:${.4+(i%5)*.12}"></i>`}s.innerHTML=h;
+ const L=$('lights'),cols=['#ff5a5f','#ffd166','#5ee38f','#6ec8ff'];let p='<path d="M0 6 Q62 40 125 10 T250 10 T375 10 T500 10 T625 10 T750 10 T875 10 T1000 6" stroke="#1c3a5c" stroke-width="2" fill="none"/>';
+ for(let i=0;i<24;i++){const x=20+i*41.5,y=16+Math.abs(Math.sin((x/125)*Math.PI))*14;p+=`<rect x="${x-3}" y="${y-4}" width="6" height="6" rx="1" fill="#335"/><circle cx="${x}" cy="${y+8}" r="7" fill="${cols[i%4]}" style="animation-delay:${(i%6)*.4}s"/>`}L.innerHTML=p}
+
+/* drawn snowmen in the same six outfits as the slides */
+const ST=[{hat:'beanie',h:'#d83437',s:'#2e9b62'},{hat:'muffs',h:'#3d6fb6',s:'#e86aa0'},{hat:'top',h:'#e0a43a',s:'#c0392b'},{hat:'muffs',h:'#2e8b57',s:'#d83437'},{hat:'beanie',h:'#f08cb5',s:'#2f4f7a'},{hat:'muffs',h:'#8b3a3a',s:'#e8b03a'}];
+function snowman(n){const t=ST[(n-1)%6];let hat;
+ if(t.hat==='beanie')hat=`<path d="M17 30 Q31 4 45 30Z" fill="${t.h}"/><rect x="15" y="27" width="32" height="6" rx="3" fill="#fff" stroke="#e3ecf5"/><circle cx="31" cy="8" r="4.5" fill="#fff" stroke="#e3ecf5"/>`;
+ else if(t.hat==='top')hat=`<rect x="13" y="26" width="36" height="4.5" rx="2" fill="#3a2a1a"/><rect x="20" y="8" width="22" height="19" rx="2" fill="#3a2a1a"/><rect x="20" y="20" width="22" height="4" fill="${t.h}"/>`;
+ else hat=`<path d="M14 36 Q31 10 48 36" stroke="${t.h}" stroke-width="3.5" fill="none"/><circle cx="14" cy="38" r="6.5" fill="${t.h}"/><circle cx="48" cy="38" r="6.5" fill="${t.h}"/>`;
+ return `<svg viewBox="0 0 62 78" aria-hidden="true"><path d="M8 50 L1 44 M8 50 L3 52" stroke="#7a4a2a" stroke-width="2" stroke-linecap="round"/><path d="M54 50 L61 44 M54 50 L59 52" stroke="#7a4a2a" stroke-width="2" stroke-linecap="round"/>
+ <circle cx="31" cy="62" r="15" fill="#fff" stroke="#dbe7f3"/><circle cx="31" cy="38" r="14" fill="#fff" stroke="#dbe7f3"/>
+ <circle cx="25" cy="36" r="4.2" fill="#2b2f3a" stroke="#9fd0ef" stroke-width="2.2"/><circle cx="37" cy="36" r="4.2" fill="#2b2f3a" stroke="#9fd0ef" stroke-width="2.2"/>
+ <circle cx="20" cy="42" r="2.4" fill="#ffc4cf"/><circle cx="42" cy="42" r="2.4" fill="#ffc4cf"/>
+ <path d="M31 40 l8 2 -8 2.4z" fill="#f08a24"/><path d="M27 45 q4 3 8 0" stroke="#2b2f3a" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+ <rect x="17" y="49" width="28" height="5.5" rx="2.7" fill="${t.s}"/><rect x="34" y="51" width="5.5" height="12" rx="2" fill="${t.s}"/>
+ <circle cx="31" cy="60" r="1.7" fill="#2b2f3a"/><circle cx="31" cy="67" r="1.7" fill="#2b2f3a"/>${hat}</svg>`}
+
+const cards=[];
+for(let n=1;n<=N;n++){const d=document.createElement('div');d.className='sm';
+ d.innerHTML=`<span class="tag">${n}</span><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M5 12l4 4 10-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></span>${snowman(n)}<input class="in guess" id="q${n}" data-n="${n}" placeholder="Who is it?" aria-label="Who is snowman ${n}?" maxlength="60" autocapitalize="words" enterkeyhint="next"><p class="warn" id="w${n}"></p>`;
+ $(n<=14?'row1':'row2').appendChild(d);cards.push(d)}
+
+/* optional: real slide pictures, if you put slide-1.png / slide-2.png in public/slides */
+{const pk=$('peek');let shown=0;for(const i of [1,2]){const img=new Image();img.alt=`Slide ${i}: snowmen ${i===1?'1 to 14':'15 to 28'}`;img.loading='lazy';
+ img.onload=()=>{const a=document.createElement('a');a.href=img.src;a.target='_blank';a.rel='noopener';a.appendChild(img);pk.appendChild(a);pk.hidden=false;shown++};img.src=`slides/slide-${i}.png`}}
+
+const guesses=()=>{const g={};for(let n=1;n<=N;n++){const v=$('q'+n).value.trim();if(v)g[n]=v}return g};
+function refresh(){const g=guesses(),k=Object.keys(g).length,by={};
+ for(const[n,v]of Object.entries(g))(by[norm(v)]??=[]).push(n);
+ for(let n=1;n<=N;n++){const v=g[n],others=v?by[norm(v)].filter(x=>x!=n):[];
+  const known=!!v&&NAMES.some(x=>norm(x)===norm(v));cards[n-1].classList.toggle('done',known&&!others.length);cards[n-1].classList.toggle('dup',others.length>0);
+  $('w'+n).textContent=others.length?`Also used for #${others.join(', #')}`:''}
+ $('cnt').textContent=k;$('fill').style.width=(k/N*100)+'%'}
+const saveDraft=()=>store.set('snowman-draft',{name:$('pname').value,g:guesses()});
+function status(t,info){const s=$('status');s.textContent=t||'';s.hidden=!t;s.className='status'+(info?' info':'')}
+
+/* name suggestions that work well on phones */
+const sug=$('sug');let act=null,items=[],hi=-1;
+function usedBy(inp){if(!inp.classList.contains('guess'))return new Map();const m=new Map();for(let n=1;n<=N;n++){const e=$('q'+n);if(e!==inp&&e.value.trim())m.set(norm(e.value),n)}return m}
+function openSug(inp){act=inp;const t=norm(inp.value),used=usedBy(inp);
+ items=NAMES.filter(n=>!t||norm(n).includes(t)).sort((a,b)=>(norm(a).startsWith(t)?0:1)-(norm(b).startsWith(t)?0:1)).slice(0,8);
+ if(!items.length||(items.length===1&&norm(items[0])===t)){closeSug();return}
+ if(hi>=items.length)hi=-1;
+ sug.innerHTML=items.map((n,i)=>{const u=used.get(norm(n));return`<li role="option" data-i="${i}" class="${u?'used':''}${i===hi?' hi':''}">${esc(n)}${u?`<small>on #${u}</small>`:''}</li>`}).join('');
+ const r=inp.getBoundingClientRect(),w=Math.max(r.width,210),left=Math.min(Math.max(8,r.left),innerWidth-w-8);
+ sug.style.width=w+'px';sug.style.left=(left+scrollX)+'px';sug.hidden=false;
+ const h=sug.offsetHeight,barTop=$('bar').hidden?innerHeight:$('bar').getBoundingClientRect().top,below=r.bottom+6+h<=barTop-4;
+ sug.style.top=(below||r.top-h-6<0?r.bottom+scrollY+6:r.top+scrollY-h-6)+'px'}
+function closeSug(){sug.hidden=true;hi=-1}
+function pick(i){if(!act||!items[i])return;act.value=items[i];closeSug();refresh();saveDraft();
+ const n=+act.dataset.n;const next=act.id==='pname'?$('q1'):n<N?$('q'+(n+1)):null;if(next&&!next.value)next.focus({preventScroll:false})}
+sug.addEventListener('pointerdown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();pick(+li.dataset.i)}});
+const form=$('form');
+form.addEventListener('focusin',e=>{const t=e.target;if(!t.classList.contains('in'))return;const r=t.getBoundingClientRect();
+ if(innerWidth<700&&r.bottom>innerHeight*.55){t.scrollIntoView({block:'center'});setTimeout(()=>{if(document.activeElement===t)openSug(t)},250)}openSug(t)});
+form.addEventListener('input',e=>{if(e.target.classList.contains('in')){hi=-1;openSug(e.target);refresh();saveDraft()}});
+form.addEventListener('focusout',e=>{const t=e.target;if(!t.classList.contains('in'))return;setTimeout(()=>{if(act===t&&document.activeElement!==t)closeSug()},120);
+ const c=canon(t.value);if(c!==t.value){t.value=c;refresh();saveDraft()}});
+form.addEventListener('keydown',e=>{if(!e.target.classList.contains('in'))return;
+ if(!sug.hidden&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();hi=(hi+(e.key==='ArrowDown'?1:items.length-1))%items.length;openSug(e.target)}
+ else if(e.key==='Enter'){e.preventDefault();if(!sug.hidden&&hi>=0)pick(hi);else{const c=canon(e.target.value);e.target.value=c;refresh();saveDraft();const n=+e.target.dataset.n;const nx=e.target.id==='pname'?$('q1'):$('q'+(n+1));nx&&nx.focus()}}
+ else if(e.key==='Escape')closeSug()});
+form.addEventListener('submit',e=>e.preventDefault());
+addEventListener('resize',()=>{if(act&&!sug.hidden)openSug(act)});
+
+/* submitting */
+let busy=false;
+function finished(info){form.hidden=true;$('bar').hidden=true;closeSug();$('done').hidden=false;
+ const t=new Date(info.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'});
+ $('doneMsg').textContent=`Thanks, ${info.name}! Your ${info.filled} guess${info.filled===1?'':'es'} were saved at ${t}.`;scrollTo({top:0,behavior:'smooth'})}
+$('submit').onclick=()=>{const name=$('pname').value.trim();const k=Object.keys(guesses()).length;
+ if(name.length<2){status('Please enter your name first.');$('pname').focus();return}
+ if(!k){status('Guess at least one snowman before submitting.');$('q1').focus();return}
+ status('');$('cMsg').textContent=`You've guessed ${k} of ${N} snowmen as ${name}.`+(k<N?` ${N-k} are still blank.`:'');
+ const d=$('confirm');if(d.showModal)d.showModal();else $('cYes').click()};
+$('cNo').onclick=()=>$('confirm').close();
+$('cYes').onclick=async()=>{if(busy)return;busy=true;$('cYes').disabled=true;$('cYes').textContent='Sending…';
+ const payload={name:canon($('pname').value),guesses:guesses()};
+ try{const r=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||'Could not submit. Please try again.');
+  const info={name:payload.name,at:j.at,filled:j.filled};store.set('snowman-submitted',info);$('confirm').close();finished(info)}
+ catch(err){$('confirm').close();status(err.message||'Could not submit. Please try again.')}
+ busy=false;$('cYes').disabled=false;$('cYes').textContent='Submit now'};
+
+/* start */
+const done=store.get('snowman-submitted');
+if(done&&done.at)finished(done);
+else{const d=store.get('snowman-draft');if(d){$('pname').value=d.name||'';for(let n=1;n<=N;n++)$('q'+n).value=d.g?.[n]||''}refresh();
+ fetch('/api/submit',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.closed){status('The game is closed now. Thanks for joining in!',true);for(const i of form.querySelectorAll('input'))i.disabled=true;$('submit').disabled=true}}).catch(()=>{})}
+}
+</script>
+</body>
+</html>

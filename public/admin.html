@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Results · Guess the Snowman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b2747;--bg2:#12365e;--ink:#f4f8fc;--ink2:#bcd0e6;--red:#d83437;--green:#2e9b62;--gold:#ffd166;--line:#2a5079}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:linear-gradient(#0a2240,#123a66);background-attachment:fixed;color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;min-height:100vh}
+button,input{font:inherit}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-family:"Mountains of Christmas",Fredoka,serif;font-size:clamp(40px,9vw,64px);line-height:1;margin:8px 0 4px;text-shadow:0 3px 0 var(--red)}
+.sub{color:var(--ink2);margin:0 0 18px}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin-top:14px}
+.in{width:100%;min-height:48px;border-radius:14px;border:2px solid #cbdaec;background:#fff;color:#16283d;padding:10px 14px;font-size:16px}
+.btn{min-height:46px;padding:8px 20px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:600;cursor:pointer;box-shadow:0 4px 0 #8f1d20}
+.btn.ghost{background:transparent;border:2px solid var(--line);box-shadow:none;color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.err{color:#ffb3b8;margin:8px 0 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px}
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:12px 16px}
+.kpi b{display:block;font-size:clamp(26px,6vw,36px);line-height:1.1}.kpi span{color:var(--ink2);font-size:14px}
+.win{background:linear-gradient(135deg,#7a1d22,#d83437);border:0;border-radius:22px;padding:18px 20px;margin-top:14px;display:flex;gap:16px;align-items:center}
+.win svg{flex:none}.win b{font-family:"Mountains of Christmas",Fredoka,serif;font-size:clamp(32px,7vw,46px);line-height:1;display:block}
+table{width:100%;border-collapse:collapse;background:var(--bg2);border-radius:18px;overflow:hidden;margin-top:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--ink2);font-weight:500;font-size:14px}
+td.n{text-align:right;white-space:nowrap}tr.p{cursor:pointer}tr.p:hover td{background:#174270}
+.det td{background:#0d2c4d}.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;padding:4px 10px;border-radius:999px}.ok{background:#1f6b45}.no{background:#6b2430}.em{background:#2a3e55;color:var(--ink2)}
+.empty{text-align:center;color:var(--ink2);padding:22px}
+@media(max-width:560px){.hs{display:none}th,td{padding:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Snowman results</h1>
+  <p class="sub">Only for the host. Most correct answers wins; on a tie, the earliest submission wins.</p>
+
+  <form class="box" id="login">
+    <label for="pw" style="font-weight:600">Host password</label>
+    <div class="row" style="margin-top:8px"><input class="in" id="pw" type="password" autocomplete="current-password" style="flex:1 1 220px"><button class="btn">Show results</button></div>
+    <p class="err" id="lerr" role="alert"></p>
+  </form>
+
+  <div id="app" hidden>
+    <div class="row" style="justify-content:space-between;margin-top:6px">
+      <span id="state" class="sub" style="margin:0"></span>
+      <div class="row">
+        <button class="btn ghost" id="refresh" type="button">Refresh</button>
+        <button class="btn ghost" id="copy" type="button">Copy table</button>
+        <button class="btn" id="lock" type="button">Close the game</button>
+      </div>
+    </div>
+    <div id="win"></div>
+    <div class="kpis" id="kpis"></div>
+    <table><thead><tr><th>#</th><th>Player</th><th class="n">Correct</th><th class="n hs">Guessed</th><th class="n">Submitted</th></tr></thead><tbody id="tb"></tbody></table>
+    <p class="sub" style="margin-top:10px">Tap a player to see each answer. The page refreshes itself every 15 seconds.</p>
+    <details class="box"><summary style="cursor:pointer;font-weight:600">Clear all answers (for a test run)</summary>
+      <p class="sub" style="margin:8px 0">This deletes every submission. Type RESET to confirm.</p>
+      <div class="row"><input class="in" id="rc" style="flex:1 1 160px" placeholder="RESET"><button class="btn" id="reset" type="button">Delete all answers</button></div>
+    </details>
+  </div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let pw='';try{pw=sessionStorage.getItem('snow-pw')||''}catch(e){}
+let data=null,open=null,timer=null;
+const t=ms=>new Date(ms).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'});
+async function call(method,body){const r=await fetch('/api/results',{method,cache:'no-store',headers:{'x-admin-password':pw,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||'Something went wrong'),{status:r.status});return j}
+async function load(body){try{data=await call(body?'POST':'GET',body);try{sessionStorage.setItem('snow-pw',pw)}catch(e){}
+  $('login').hidden=true;$('app').hidden=false;render();clearInterval(timer);timer=setInterval(()=>load(),15000)}
+ catch(e){if(e.status===401||!data){$('login').hidden=false;$('app').hidden=true;$('lerr').textContent=e.message;clearInterval(timer)}else $('state').textContent=e.message}}
+function render(){const d=data,rows=d.rows;
+ $('state').textContent=(d.closed?'Game closed':'Game open')+` · updated ${t(Date.now())}`;$('lock').textContent=d.closed?'Reopen the game':'Close the game';
+ const w=rows[0];
+ $('win').innerHTML=w?`<div class="win"><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><path d="M32 4l8 17 18 2-13 12 4 18-17-9-17 9 4-18L6 23l18-2z" fill="#ffd166"/></svg><div><span>Winner so far</span><b>${esc(w.name)}</b><span>${w.score} of ${d.outOf} correct · submitted at ${t(w.at)}</span></div></div>`:'';
+ const perfect=rows.filter(r=>r.score===d.outOf);const avg=rows.length?rows.reduce((a,r)=>a+r.score,0)/rows.length:0;
+ $('kpis').innerHTML=[[rows.length,'players'],[rows.length?avg.toFixed(1):'–','average correct'],[perfect.length?esc(perfect[0].name):'Nobody yet','first with all 28 right']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+ if(!rows.length){$('tb').innerHTML='<tr><td colspan="5" class="empty">No answers yet. They appear here as colleagues submit.</td></tr>';return}
+ $('tb').innerHTML=rows.map((r,i)=>{const det=open===i?`<tr class="det"><td colspan="5"><div class="chips">${r.detail.map(x=>!x.guess?`<span class="chip em">#${x.n} blank</span>`:`<span class="chip ${x.ok?'ok':'no'}">#${x.n} ${esc(x.guess)}${x.ok?' ✓':' ✗ ('+esc(x.answer)+')'}</span>`).join('')}</div></td></tr>`:'';
+  return`<tr class="p" data-i="${i}" tabindex="0"><td>${i+1}</td><td>${esc(r.name)}</td><td class="n"><b>${r.score}</b>/${d.outOf}</td><td class="n hs">${r.filled}</td><td class="n">${t(r.at)}</td></tr>${det}`}).join('')}
+$('tb').addEventListener('click',e=>{const tr=e.target.closest('tr.p');if(tr){open=open===+tr.dataset.i?null:+tr.dataset.i;render()}});
+$('tb').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr.p');if(tr){open=open===+tr.dataset.i?null:+tr.dataset.i;render()}}});
+$('login').addEventListener('submit',e=>{e.preventDefault();pw=$('pw').value;$('lerr').textContent='';load()});
+$('refresh').onclick=()=>load();
+$('lock').onclick=()=>load({action:data.closed?'open':'close'});
+$('reset').onclick=()=>{if($('rc').value.trim()!=='RESET'){$('rc').focus();return}load({action:'reset',confirm:'RESET'});$('rc').value=''};
+$('copy').onclick=async()=>{if(!data)return;const head=['Rank','Player','Correct','Submitted',...Array.from({length:data.outOf},(_,j)=>'#'+(j+1))];
+ const lines=[head.join('\t'),...data.rows.map((r,i)=>[i+1,r.name,r.score,t(r.at),...r.detail.map(x=>x.guess)].join('\t'))];
+ try{await navigator.clipboard.writeText(lines.join('\n'));$('copy').textContent='Copied ✓'}catch(e){$('copy').textContent='Copy blocked'}setTimeout(()=>$('copy').textContent='Copy table',2000)};
+if(pw)load();
+}
+</script>
+</body>
+</html>
